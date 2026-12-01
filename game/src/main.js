@@ -145,6 +145,7 @@ class Game {
     this.stats = this.freshStats();
     this.quests = QUESTS.map((q) => ({ id: q.id, claimed: false }));
     this.built = [];
+    this.placeVillageWorkbench();
     this.enemies = [];
     this.particles = [];
     this.floaters = [];
@@ -167,7 +168,22 @@ class Game {
     this.seedFieldEnemies();
     this.toast('You step out of the gate into Desa Arunika. Talk to the village, gather, and prepare.');
     this.toast('Nightfall charges the Arunika Gate. Five nights will open your way home.');
+    this.toast('A Workbench stands beside the Blacksmith — keys and tools are made there.');
     this.audio.ensure();
+  }
+
+  placeVillageWorkbench() {
+    // A Workbench is easy to miss in the recipe book, and without one no dungeon key can be made,
+    // so the village keeps a public bench beside the Blacksmith from the first day.
+    const smith = this.world.buildings.find((b) => b.kind === 'blacksmith');
+    if (!smith) return;
+    const x = smith.door.x - 104;
+    const y = smith.door.y + 18;
+    if (this.built.some((b) => b.type === 'workbench' && Math.hypot(b.x - x, b.y - y) < 120)) return;
+    this.built.push({
+      type: 'workbench', item: 'workbench', x, y, hp: 80, maxHp: 80,
+      name: 'Workbench', t: Math.random() * 10, heat: 0, light: 60,
+    });
   }
 
   continueGame(save) {
@@ -191,6 +207,7 @@ class Game {
       this.stats = Object.assign(this.freshStats(), save.stats || {});
       this.quests = (save.quests && save.quests.length) ? save.quests : QUESTS.map((q) => ({ id: q.id, claimed: false }));
       this.built = (save.built || []).map((b) => ({ ...b }));
+      this.placeVillageWorkbench();
       this.dungeon = {
         active: false, floor: 0, maxFloor: save.dungeon?.maxFloor || 0,
         floorData: null, boss: null, bossDead: false, cleared: new Set(),

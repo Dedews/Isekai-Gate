@@ -260,6 +260,10 @@ export class World {
     addNode('stone', 84, 67); addNode('stone', 85, 68);
     addNode('fruit', 71, 69); addNode('herbal', 72, 68);
 
+    // Keep the Ancient Ruins entrance clear, so the gate is visible from the road.
+    const ex = RUINS_ENTRANCE.tx * TILE + 16, ey = RUINS_ENTRANCE.ty * TILE + 16;
+    this.nodes = this.nodes.filter((n) => Math.hypot(n.x - ex, n.y - ey) > 100);
+
     // --- wildlife ---
     this.wildlife = [];
     const kinds = ['deer', 'rabbit', 'boar'];

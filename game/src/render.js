@@ -4,7 +4,7 @@
 import {
   TILE, VIEW_W, VIEW_H, TERRAIN, PALETTE, RARITIES, ITEMS,
 } from './config.js';
-import { T, GATE_POS as GATE_TILE } from './world.js';
+import { T, GATE_POS as GATE_TILE, RUINS_ENTRANCE } from './world.js';
 import { hash2 } from './rng.js';
 
 const SKY_NIGHT = 'rgba(14, 12, 42, 0.62)';
@@ -101,6 +101,7 @@ function drawOverworld(ctx, game, cam) {
   }
   // The gate sorts with the world so you can walk behind its arch.
   drawables.push({ y: GATE_TILE.ty * TILE + 54, draw: () => drawGate(ctx, game, cam) });
+  drawables.push({ y: RUINS_ENTRANCE.ty * TILE + 30, draw: () => drawRuinsEntrance(ctx, game, cam) });
   for (const prop of villageProps(game)) {
     if (prop.x < cam.x - 80 || prop.x > cam.x + VIEW_W + 80) continue;
     if (prop.y < cam.y - 120 || prop.y > cam.y + VIEW_H + 80) continue;
@@ -315,6 +316,118 @@ export function drawGateAt(ctx, gx, gy, scale, strength, time, night) {
   ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('ARUNIKA GATE', 0, -124);
+
+  ctx.restore();
+}
+
+// ---------------- the ruins entrance ----------------
+
+function drawRuinsEntrance(ctx, game, cam) {
+  const ex = RUINS_ENTRANCE.tx * TILE + 16 - cam.x;
+  const ey = RUINS_ENTRANCE.ty * TILE + 16 - cam.y;
+  if (ex < -320 || ex > VIEW_W + 320 || ey < -320 || ey > VIEW_H + 320) return;
+  const t = game.time;
+  const night = game.isNight() ? 1 : 0;
+  const pulse = 0.5 + 0.5 * Math.sin(t * 1.9);
+  const glow = 0.45 + 0.4 * pulse * (0.55 + night * 0.45);
+
+  ctx.save();
+  ctx.translate(ex, ey);
+
+  // Shadow and the violet light leaking up out of the stairwell.
+  ctx.fillStyle = 'rgba(24,20,26,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(0, 28, 108, 30, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const spill = ctx.createRadialGradient(0, 6, 4, 0, 6, 150);
+  spill.addColorStop(0, `rgba(150,120,225,${0.32 * glow})`);
+  spill.addColorStop(0.6, `rgba(110,80,180,${0.10 * glow})`);
+  spill.addColorStop(1, 'rgba(80,50,140,0)');
+  ctx.fillStyle = spill;
+  ctx.fillRect(-160, -110, 320, 280);
+
+  // Worn paving slabs leading into the doorway.
+  for (let i = 0; i < 5; i++) {
+    const px = -90 + i * 37, py = 22 + (i % 2) * 5;
+    ctx.fillStyle = i % 2 ? '#7a7367' : '#6d665b';
+    ctx.fillRect(px, py, 35, 15);
+    ctx.strokeStyle = 'rgba(30,26,30,0.4)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + 0.5, py + 0.5, 34, 14);
+  }
+
+  // The doorway: a dark shaft with stone steps sinking out of sight.
+  const arch = (inset = 0) => {
+    ctx.beginPath();
+    ctx.moveTo(-44 + inset, 10);
+    ctx.lineTo(-44 + inset, -40);
+    ctx.arc(0, -40, 44 - inset, Math.PI, 0);
+    ctx.lineTo(44 - inset, 10);
+    ctx.closePath();
+  };
+  ctx.save();
+  arch();
+  ctx.clip();
+  const dark = ctx.createLinearGradient(0, -84, 0, 10);
+  dark.addColorStop(0, '#0a0710');
+  dark.addColorStop(0.55, '#161029');
+  dark.addColorStop(1, '#2c2244');
+  ctx.fillStyle = dark;
+  ctx.fillRect(-44, -84, 88, 94);
+  for (let i = 0; i < 7; i++) {
+    const sy = 6 - i * 12, inset = i * 1.6;
+    ctx.fillStyle = `rgb(${64 - i * 7}, ${58 - i * 6}, ${82 - i * 7})`;
+    ctx.fillRect(-44 + inset, sy, 88 - inset * 2, 5);
+    ctx.fillStyle = `rgba(200,180,240,${0.15 - i * 0.018})`;
+    ctx.fillRect(-44 + inset, sy, 88 - inset * 2, 1.5);
+  }
+  const core = ctx.createRadialGradient(0, -4, 2, 0, -4, 62);
+  core.addColorStop(0, `rgba(205,168,255,${0.20 + 0.22 * pulse})`);
+  core.addColorStop(1, 'rgba(140,90,220,0)');
+  ctx.fillStyle = core;
+  ctx.fillRect(-44, -84, 88, 94);
+  ctx.restore();
+
+  // Weathered stone frame: two pillars under a cracked lintel.
+  box(ctx, -78, -84, 34, 108, '#6b6459', '#3e3933');
+  box(ctx, -78, -84, 34, 9, '#847c6d', '#3e3933');
+  box(ctx, 44, -84, 34, 108, '#6b6459', '#3e3933');
+  box(ctx, 44, -84, 34, 9, '#847c6d', '#3e3933');
+  box(ctx, -94, -100, 158, 18, '#7d7567', '#3e3933');
+  box(ctx, -94, -106, 96, 7, '#8b8373', '#3e3933');
+  box(ctx, 70, -96, 26, 14, '#736b5e', '#3e3933');
+
+  // Rune-lit rim around the opening.
+  ctx.save();
+  arch(3);
+  ctx.strokeStyle = `rgba(214,180,255,${0.22 + 0.4 * glow})`;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+
+  // Carved runes on both pillars.
+  for (let i = 0; i < 5; i++) {
+    const a = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.2 - i * 0.8));
+    ctx.fillStyle = `rgba(206,168,255,${0.2 + a * (0.35 + night * 0.4)})`;
+    ctx.fillRect(-70, -74 + i * 20, 9, 4);
+    ctx.fillRect(61, -74 + i * 20, 9, 4);
+  }
+
+  // Rubble at the foot of the gate.
+  box(ctx, -98, 8, 16, 10, '#6d665b', '#3e3933');
+  box(ctx, 80, 4, 20, 12, '#736b5e', '#3e3933');
+  box(ctx, -110, 18, 10, 7, '#6b6459', '#3e3933');
+
+  // Carved sign band over the arch.
+  ctx.fillStyle = '#241d2c';
+  ctx.fillRect(-62, -97, 124, 13);
+  ctx.strokeStyle = '#8f7a52';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(-61.5, -96.5, 123, 12);
+  ctx.fillStyle = '#d8c184';
+  ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('ANCIENT RUINS', 0, -87);
 
   ctx.restore();
 }

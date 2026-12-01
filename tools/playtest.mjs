@@ -76,6 +76,24 @@ try {
   await sleep(150);
   check('new run starts', await cdp.eval('window.__isekai.state === "playing" && window.__isekai.player.hp > 0'));
 
+  // --- the village keeps a public workbench beside the Blacksmith, so keys can be made at once ---
+  const villageBench = await cdp.eval(`(async () => {
+    const g = __isekai;
+    const { craft, ALL_RECIPES, stationNear } = await import('/src/crafting.js');
+    const smith = g.world.buildings.find(b => b.kind === 'blacksmith');
+    const wb = g.built.find(b => b.type === 'workbench');
+    if (!wb) return { wb: false };
+    const p = g.player;
+    p.x = wb.x + 30; p.y = wb.y + 10;
+    p.addItem('magic_wood', 3);
+    const madeKey = craft(g, ALL_RECIPES.find(r => r.id === 'key_wooden'));
+    return {
+      wb: true, madeKey, near: stationNear(g, 'workbench', p.x, p.y),
+      distToSmith: Math.round(Math.hypot(wb.x - smith.door.x, wb.y - smith.door.y)),
+    };
+  })()`);
+  check('village workbench beside blacksmith crafts a key', villageBench.wb && villageBench.near && villageBench.madeKey && villageBench.distToSmith < 200, JSON.stringify(villageBench));
+
   // --- movement through the real input path ---
   const pos0 = await cdp.eval('({x: __isekai.player.x, y: __isekai.player.y})');
   await cdp.eval(`(() => {
@@ -123,7 +141,7 @@ try {
     const madeWb = craft(g, wbRecipe);
     p.facing = Math.PI / 2;
     const placed = g.placeBuilding('workbench');
-    const wb = g.built.find(b => b.type === 'workbench');
+    const wb = g.built.find(b => b.type === 'workbench' && Math.hypot(b.x - p.x, b.y - p.y) < 120);
     p.x = wb ? wb.x : p.x; p.y = wb ? wb.y + 30 : p.y;
     const keyRecipe = ALL_RECIPES.find(r => r.id === 'key_wooden');
     const near = stationNear(g, 'workbench', p.x, p.y);

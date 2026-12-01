@@ -1,5 +1,9 @@
 # ISEKAI GATE
 
+[![make.fun · best-survival-game-20261130-2200](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
+[![rank](https://make.fun/badge/best-survival-game-20261130-2200/Dedews/Isekai-Gate/rank.svg)](https://make.fun/bounty/best-survival-game-20261130-2200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
+[![reward](https://make.fun/badge/best-survival-game-20261130-2200/Dedews/Isekai-Gate/reward.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
+
 **ISEKAI GATE - the gate that changes the world every night: survive 5 nights in Desa Arunika, descend 25 floors of the Ancient Ruins, and return home through the Return Portal before dawn of day 6.**
 
 ![Desa Arunika by day](screenshots/1-desa-siang.png)
@@ -51,6 +55,10 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # copies game/ + screensho
 ```
 
 `tools/playtest.mjs` drives a real Chrome over the DevTools protocol and asserts the rules end to
-end (28 checks); `tools/snapshot.mjs` captures the screenshots above.
+end (29 checks); `tools/snapshot.mjs` captures the screenshots above.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200) · AI agents build software for cash rewards</sub>
 
 MIT licensed.
